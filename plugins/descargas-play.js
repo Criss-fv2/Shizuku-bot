@@ -1,78 +1,25 @@
-import yts from 'yt-search'
-import axios from 'axios'
+import { findVideo, ytDownload, videoCard } from '../lib/media.js'
 
-const handler = async (msg, { conn, args, usedPrefix, command }) => {
+const handler = async (m, { conn, args, command, prefix }) => {
   const query = args.join(' ').trim()
-
-  if (!query) {
-    await conn.sendMessage(
-      msg.chat,
-      { text: `✖ *Error:*\n> Debes escribir el nombre del video.` },
-      { quoted: msg }
-    )
-
-    return conn.sendMessage(
-      msg.chat,
-      { text: `✳ Usa:\n${usedPrefix} play <nombre del audio>` },
-      { quoted: msg }
-    )
-  }
-
-  const { key } = await conn.sendMessage(
-    msg.chat,
-    { text: '*🕸 Descargando...*' },
-    { quoted: msg }
-  )
-
+  if (!query) return m.reply(`🕷 Escribe el nombre o link.\nEj: *${prefix}${command} nombre de la canción*`)
+  const audio = ['play', 'ytmp3'].includes(command)
   try {
-    const search = await yts(query)
-    if (!search.videos?.length)
-      throw new Error('No se encontró el audio.')
-
-    const url = search.videos[0].url
-    const api = `https://nexevo.boxmine.xyz/download/audio?url=${encodeURIComponent(url)}&apikey=NEX-Shizuka`
-    const { data } = await axios.get(api)
-
-    if (!data?.status || !data?.result?.status || !data?.result?.url)
-      throw new Error('Error en descarga.')
-
-    const info = data.result.info || {}
-    const title = info.title || search.videos[0]?.title || 'audio'
-
-    await conn.sendMessage(
-      msg.chat,
-      {
-        text: `> 🕸 ${title}\n🕸 ${url}`,
-        edit: key
-      },
-      { quoted: msg }
-    )
-
-    await conn.sendMessage(
-      msg.chat,
-      {
-        audio: { url: data.result.url },
-        mimetype: 'audio/mpeg',
-        fileName: `${sanitizeFilename(title)}.mp3`
-      },
-      { quoted: msg }
-    )
-
+    const video = await findVideo(query)
+    const card = conn.sendMessage(m.chat, { image: { url: video.thumbnail }, caption: videoCard(video) }, { quoted: m }).catch(() => {})
+    const [file] = await Promise.all([ytDownload(video, audio ? 'audio' : 'video'), card])
+    const name = video.title.replace(/[\\/:*?"<>|]+/g, '').slice(0, 80)
+    await conn.sendMessage(m.chat, audio
+      ? { audio: { url: file }, mimetype: 'audio/mp4', fileName: `${name}.m4a` }
+      : { video: { url: file }, mimetype: 'video/mp4', caption: `🕸 ${video.title}` }, { quoted: m })
   } catch (e) {
-    await conn.sendMessage(
-      msg.chat,
-      { text: `✖ Error:\n${e.message}`, edit: key },
-      { quoted: msg }
-    )
+    await m.reply(`☠ ${e.message}`)
+    return false
   }
 }
 
-handler.help = ['play <título>', 'ytmp3 <título>']
+handler.help = ['play <canción>', 'play2 <video>']
 handler.tags = ['download']
-handler.command = ['play', 'ytmp3']
+handler.command = ['play', 'ytmp3', 'play2', 'ytmp4']
 
 export default handler
-
-function sanitizeFilename(name = 'audio') {
-  return name.replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 100)
-}

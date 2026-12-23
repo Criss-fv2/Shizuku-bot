@@ -49,7 +49,7 @@ const handler = async (m, { conn, isOwner }) => {
   return m.reply(lista)
 }
 
-handler.command = ['bots', 'subbots', 'listbots']
+handler.command = ['subbots', 'listbots']
 handler.tags = ['serbot']
 handler.help = ['bots']
 

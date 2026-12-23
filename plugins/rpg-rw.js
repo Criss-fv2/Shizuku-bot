@@ -92,7 +92,7 @@ const handler = async (m, { conn }) => {
     await m.react('✔')
 }
 
-handler.command = ['rw', 'waifu', 'spawn']
+handler.command = ['rw', 'spawn']
 handler.tags = ['fun', 'anime', 'waifu']
 handler.help = ['rw — Invoca una waifu para que alguien del grupo la reclame']
 

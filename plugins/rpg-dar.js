@@ -67,7 +67,7 @@ const handler = async (m, { conn, args, db }) => {
     await m.react('🕷')
 }
 
-handler.command = ['dar', 'gift', 'transferir']
+handler.command = ['dar', 'gift']
 handler.tags = ['fun', 'anime', 'waifu']
 handler.help = ['dar @usuario <n°> — Regala una waifu de tu colección']
 

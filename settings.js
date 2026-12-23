@@ -75,8 +75,8 @@ global.emoji3    = '🕷'
 
 // ─── LINKS ──────────────────────────────────────────────────────────────────
 global.groupLink     = 'https://chat.whatsapp.com/tu-link-grupo'
-global.communityLink = ''
-global.channelLink   = ''
+global.communityLink = 'https://whatsapp.com/channel/0029VbD0BCmHLHQZCYJ7d42K'
+global.channelLink   = 'https://whatsapp.com/channel/0029VbD0BCmHLHQZCYJ7d42K'
 global.gitHubRepo    = 'https://github.com/Criss-fv2/Shizuku-bot'
 global.emailContact  = ''
 global.correo        = ''
@@ -88,7 +88,7 @@ global.md        = global.gitHubRepo
 
 // ─── CANAL / NEWSLETTER ─────────────────────────────────────────────────────
 // rcanal = link del canal de WhatsApp
-global.rcanal         = ''
+global.rcanal         = 'https://whatsapp.com/channel/0029VbD0BCmHLHQZCYJ7d42K'
 
 // JID del canal — formato: 120363XXXXXXXXX@newsletter
 // Cómo obtenerlo: WhatsApp Web → F12 → Network → busca "newsletter"

@@ -33,7 +33,7 @@ let handler = async (m) => {
 
 handler.help = ['leaderboard', 'lb', 'top']
 handler.tags = ['economy']
-handler.command = ['leaderboard', 'lb', 'top']
+handler.command = ['leaderboard', 'lb']
 handler.group = true
 
 export default handler

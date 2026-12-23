@@ -1,120 +1,32 @@
-// 🕷  ──  Z E R O  T W O  S Y S T E M  ──  🕷
-// ✦ [ PROTOCOLO DE DESCARGA TIKTOK ]
+import { tiktokLink, tiktokSearch, sendCarousel } from '../lib/media.js'
 
-const formatNum = (n) => {
-    try {
-        const v = parseInt(n) || 0
-        if (v >= 1_000_000) return (v / 1_000_000).toFixed(1) + 'M'
-        if (v >= 1_000)     return (v / 1_000).toFixed(1) + 'k'
-        return v.toLocaleString()
-    } catch { return String(n || 0) }
+const handler = async (m, { conn, args, command, prefix }) => {
+  const text = args.join(' ').trim() || m.quoted?.body?.trim() || ''
+  if (!text) return m.reply(`🕷 Manda un link o una búsqueda.\nEj: *${prefix}${command} gatos*`)
+  try {
+    const link = text.match(/https?:\/\/\S*tiktok\.com\/\S+/)?.[0]
+    if (link) {
+      const v = await tiktokLink(link)
+      await conn.sendMessage(m.chat, { video: { url: v.play }, mimetype: 'video/mp4', caption: `🕷 *${v.title}*\n🕸 @${v.author}` }, { quoted: m })
+      return
+    }
+    const results = await tiktokSearch(m.chat, text)
+    if (!results.length) return m.reply('☠ No encontré videos con esa búsqueda.')
+    const p = prefix || ''
+    await sendCarousel(conn, m, `🕷 *TikTok:* ${text}\n🕸 Desliza y elige cuál descargar`, results.map((v, i) => ({
+      image: v.cover,
+      text: `🕸 *${i + 1}.* ${v.title}\n🕷 @${v.author} · ${v.seconds}s`,
+      label: '🕷 Descargar',
+      command: `${p}tt ${v.url}`
+    })))
+  } catch (e) {
+    await m.reply(`☠ ${e.message}`)
+    return false
+  }
 }
 
-const downloadTikTok = async (url) => {
-    let videoUrl = null
-    let autor    = 'Desconocido'
-    let titulo   = ''
-    let likes    = 0
-    let plays    = 0
-
-    const apis = [
-        async () => {
-            const r = await fetch('https://www.tikwm.com/api/?url=' + encodeURIComponent(url))
-            const j = await r.json()
-            if (j?.code !== 0) throw new Error('Tikwm Offline')
-            autor  = j.data?.author?.unique_id || 'Desconocido'
-            titulo = j.data?.title  || 'TikTok Video'
-            likes  = j.data?.digg_count  || 0
-            plays  = j.data?.play_count  || 0
-            return j.data?.play || j.data?.wmplay
-        },
-        async () => {
-            const r = await fetch('https://rest.alyabotpe.xyz/dl/tiktok?url=' + encodeURIComponent(url) + '&key=Duarte-zz12')
-            const j = await r.json()
-            const d = j.data || j.result
-            if (!d) throw new Error('AlyaBot Offline')
-            autor  = d.author || d.username || 'Desconocido'
-            titulo = d.title  || d.desc || 'TikTok Video'
-            return d.download || d.url
-        }
-    ]
-
-    for (const fn of apis) {
-        try {
-            const link = await fn()
-            if (link && String(link).startsWith('http')) {
-                videoUrl = link
-                break
-            }
-        } catch (e) { console.log('🕷 [ SHIZUKU LOG ] Nodo de descarga falló:', e.message) }
-    }
-
-    if (!videoUrl) throw new Error('No pude interceptar el video ☠')
-    return { videoUrl, autor, titulo, likes, plays }
-}
-
-// ─── HANDLER PRINCIPAL ───────────────────────────────────────────────────────
-
-let handler = async (m, { conn, args, prefix, command }) => {
-    const url = args[0] || (m.quoted?.text ? m.quoted.text.trim() : '')
-
-    if (!url || !url.includes('tiktok.com')) {
-        return conn.sendMessage(m.chat, {
-            text: `🕷 *𝑺𝒉𝒊𝒛𝒖𝒌𝒖* 🕷\n\n` +
-                  `🕸 *¡!* Eso no parece un link de TikTok~ 🕸\n` +
-                  `Dame un enlace válido, ¿sí? No soy adivina... _o casi_ 🕷\n\n` +
-                  `⟡ Uso correcto: *${prefix + command} <link de tiktok>*`
-        }, { quoted: m })
-    }
-
-    await m.react('⏳')
-
-    try {
-        const { videoUrl, autor, titulo, likes, plays } = await downloadTikTok(url)
-
-        await m.react('⬇')
-
-        const caption = `> ⟪🕷⟫ *¡Aquí está tu video!*\n\n` +
-                        `🕸 *[ DATOS DEL VIDEO ]*\n` +
-                        `  ⟡ Título: *${titulo}*\n` +
-                        `  ⟡ Autor: *@${autor}*\n` +
-                        `  ⟡ Likes: *${formatNum(likes)}* 🕷\n` +
-                        `  ⟡ Vistas: *${formatNum(plays)}* 🕸\n\n` +
-                        `🕸 Blinky se lo tragó todo`
-
-        await m.react('🕸')
-
-        await conn.sendMessage(m.chat, {
-            video: { url: videoUrl },
-            caption,
-            mimetype: 'video/mp4',
-            contextInfo: {
-                externalAdReply: {
-                    title: '🕷 SHIZUKU — TIKTOK DL',
-                    body: `Descargado de: @${autor}`,
-                    mediaType: 1,
-                    thumbnailUrl: global.icon,
-                    renderLargerThumbnail: true
-                }
-            }
-        }, { quoted: m })
-
-        await m.react('✔')
-
-    } catch (e) {
-        console.error('[SHIZUKU ERROR]', e.message)
-        await m.react('☠')
-        return conn.sendMessage(m.chat, {
-            text: `🕷 *𝑺𝒉𝒊𝒛𝒖𝒌𝒖* 🕷\n\n` +
-                  `🕸 *¡Ugh!* Mis sistemas fallaron 🕸☠\n` +
-                  `⟡ Error: _${e.message}_\n\n` +
-                  `No te rindas, inténtalo de nuevo~ 🕷`
-        }, { quoted: m })
-    }
-}
-
-handler.help = ['tt']
-handler.command = ['tt', 'tiktok', 'tk']
-handler.tags = ['dl']
+handler.help = ['tt <link o búsqueda>']
+handler.tags = ['download']
+handler.command = ['tt', 'tiktok', 'tk', 'tts', 'tiktoksearch', 'buscartt']
 
 export default handler

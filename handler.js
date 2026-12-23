@@ -7,6 +7,7 @@ import { readdirSync } from 'fs'
 import { join, resolve } from 'path'
 import { pathToFileURL } from 'url'
 import { resolveWho } from './lib/who.js'
+import { setupChannel } from './lib/channel.js'
 
 // ── Normalización de JIDs ─────────────────────────────────────────────────────
 
@@ -35,7 +36,17 @@ const isPremiumJid = jid => {
 // ── Prefijos ──────────────────────────────────────────────────────────────────
 
 const PREFIXES = ['#', '.', '/', '$']
-const getPrefix = body => PREFIXES.find(p => body.startsWith(p)) || null
+// null = no es comando · '' = comando sin prefijo
+const getPrefix = body => {
+    const mode  = database.data.settings?.prefix
+    const found = PREFIXES.find(p => body.startsWith(p))
+    if (mode === 'none') return found || ''
+    if (!mode) return found || null
+    if (body.startsWith(mode)) return mode
+    // .prefix siempre funciona para poder recuperar la configuración
+    if (found && /^prefix\b/i.test(body.slice(1).trim())) return found
+    return null
+}
 
 // ── Similitud de comandos ─────────────────────────────────────────────────────
 
@@ -120,6 +131,7 @@ export const handler = async (m, conn, plugins) => {
 
         // Cargar eventos una sola vez por conexión
         loadEvents(conn).catch(() => {})
+        setupChannel(conn).catch(() => {})
 
         m = await smsg(conn, m)
 
@@ -160,7 +172,7 @@ export const handler = async (m, conn, plugins) => {
         if (!m.body) return
 
         const prefix = getPrefix(m.body)
-        if (!prefix) return
+        if (prefix === null) return
 
         const body        = m.body.slice(prefix.length).trim()
         const args        = body.split(/ +/)
@@ -191,6 +203,7 @@ export const handler = async (m, conn, plugins) => {
 
         // ── Comando no encontrado: sugerencias ────────────────────────────
         if (!cmd) {
+            if (database.data.settings?.prefix === 'none') return
             const allCommands = []
             for (const [, plugin] of plugins) {
                 if (!plugin.command) continue
@@ -212,6 +225,9 @@ export const handler = async (m, conn, plugins) => {
                 text: `El comando *(${prefix + commandName})* no existe.\n- Use *${prefix}menu* para ver los comandos.\n\n*Similares:*\n${sugerencias}`
             }, { quoted: m })
         }
+
+        // Sin prefijo, los comandos de dueño siguen pidiendo símbolo por seguridad
+        if (!prefix && (cmd.owner || cmd.rowner)) return
 
         // ── Permisos ──────────────────────────────────────────────────────
         const isROwner   = isRootOwnerJid(m.sender)
@@ -279,6 +295,11 @@ export const handler = async (m, conn, plugins) => {
         if (cmd.botAdmin && !isBotAdmin)  return m.reply('🕸 *ERROR DE PERMISOS*\nNecesito ser administrador del grupo para ejecutar esta acción.')
         if (cmd.private  && isGroup)      return m.reply('🕸 *CHAT PRIVADO*\nEscríbeme al privado para usar este comando.')
 
+        // Contenido adulto: solo registrados de 18+ o el dueño
+        if ([cmd.tags].flat().includes('nsfw') && !isOwner && !(Number(database.data.users[m.sender]?.age) >= 18)) {
+            return m.reply('✖ Este comando es solo para mayores de 18 años registrados.')
+        }
+
         if (cmd.limit && !isPremium && !isOwner) {
             const userLimit = database.data.users[m.sender].limit || 0
             if (userLimit < 1) return m.reply(`✖ *SIN LÍMITES*\nSe han agotado tus límites diarios.\n🕷 Los usuarios premium tienen límites ilimitados.`)
@@ -291,7 +312,10 @@ export const handler = async (m, conn, plugins) => {
 
         // ── Ejecutar comando ──────────────────────────────────────────────
         try {
-            await cmd(m, {
+            // Reloj al recibir y palomita al terminar (si el plugin no reacciona solo)
+            const autoReact = !/react/.test(cmd.toString())
+            if (autoReact) m.react('⏳').catch(() => {})
+            const result = await cmd(m, {
                 conn, args, isOwner, isROwner, isPremium, isRegistered,
                 isAdmin, isBotAdmin, isGroup, who,
                 db: database.data,
@@ -300,7 +324,9 @@ export const handler = async (m, conn, plugins) => {
                 command: commandName,
                 plugins
             })
+            if (autoReact) m.react(result === false ? '✖️' : '✔️').catch(() => {})
         } catch (e) {
+            m.react('✖️').catch(() => {})
             const message    = e?.message || String(e)
             const stackLines = e?.stack?.split('\n') || []
 
