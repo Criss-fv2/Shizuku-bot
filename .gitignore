@@ -1,0 +1,8 @@
+node_modules/
+package-lock.json
+Sessions/
+JadiBots/
+database.json
+database/
+*.db
+.env
