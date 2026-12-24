@@ -1,3 +1,4 @@
+import { findMember } from '../lib/admin.js'
 import { database } from '../lib/database.js'
 
 export const event = 'messages.upsert'
@@ -32,7 +33,7 @@ export const run = async (conn, upsert) => {
 
             const senderNum = sender.split('@')[0]
             const groupMeta = await conn.groupMetadata(id)
-            const participant = groupMeta.participants.find(p => p.id === sender)
+            const participant = findMember(groupMeta, sender)
             if (participant?.admin) continue
 
             await conn.sendMessage(id, {

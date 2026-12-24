@@ -15,7 +15,7 @@ let handler = async (m, { conn, isAdmin, isBotAdmin, text }) => {
     // Comando para activar/desactivar: #antilink on/off
     if (isAdmin && (text === 'on' || text === 'off')) {
         database.data.groups[m.chat].antilink = (text === 'on')
-        return m.reply(`✦ 𝓩𝓮𝓻𝓸 𝓣𝔀𝓸\n\n🕸 *Anti-Link ${text === 'on' ? 'Activado' : 'Desactivado'}*\n${text === 'on' ? 'Expulsaré a cualquiera que envíe enlaces de grupos.' : 'Ya pueden enviar enlaces con libertad.'}`)
+        return m.reply(`✦ 𝓢𝓱𝓲𝔃𝓾𝓴𝓾\n\n🕸 *Anti-Link ${text === 'on' ? 'Activado' : 'Desactivado'}*\n${text === 'on' ? 'Expulsaré a cualquiera que envíe enlaces de grupos.' : 'Ya pueden enviar enlaces con libertad.'}`)
     }
 
     // Lógica de detección
@@ -25,7 +25,7 @@ let handler = async (m, { conn, isAdmin, isBotAdmin, text }) => {
         if (isAdmin) return m.reply('🕸 *Anti-Link:* Eres admin, no te expulsaré pero evita el spam')
         if (!isBotAdmin) return m.reply('✖ No soy admin, no puedo expulsar al spammer.')
 
-        await m.reply(`✦ 𝓩𝓮𝓻𝓸 𝓣𝔀𝓸\n\n✖ *Enlace detectado*\nAdiós. Las reglas son claras.`)
+        await m.reply(`✦ 𝓢𝓱𝓲𝔃𝓾𝓴𝓾\n\n✖ *Enlace detectado*\nAdiós. Las reglas son claras.`)
         
         // Borrar mensaje
         await conn.sendMessage(m.chat, { delete: m.key })

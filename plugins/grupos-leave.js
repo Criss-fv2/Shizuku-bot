@@ -8,7 +8,7 @@ const handler = async (m, { conn }) => {
         caption:
             `🕸🕷 *Me voy...* 🕷🕸\n\n` +
             `No lloren por mí, todos~ 🕸\n\n` +
-            `Fue un honor volar con ustedes en mi Franxx ✧\n` +
+            `Fue un honor volar con ustedes en la telaraña ✧\n` +
             `❝ Hasta la próxima... si es que vuelvo 🕸🕷 ❞`
     })
 

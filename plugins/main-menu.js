@@ -13,7 +13,7 @@ const INFO = {
   report: 'Reportar error', horario: 'Hora mundial', rw: 'Invocar waifu', c: 'Reclamar', col: 'Tu colección', dar: 'Regalar waifu', vender: 'Vender waifu',
   bal: 'Tu dinero', work: 'Trabajar', daily: 'Premio diario', dep: 'Depositar', retirar: 'Retirar', pagar: 'Transferir', robar: 'Robar', leaderboard: 'Ranking',
   play: 'Audio', play2: 'Video', tt: 'TikTok', pinterest: 'Imágenes', fb: 'Facebook', ig: 'Instagram', s: 'Crear sticker', toimg: 'Sticker a foto',
-  hd: 'Mejorar foto', vv: 'Ver 1 vista', ver: 'Ver 1 vista', tourl: 'Archivo a link', prefix: 'Cambiar prefijo'
+  hd: 'Mejorar foto', bienvenidas: 'On / off', vv: 'Ver 1 vista', ver: 'Ver 1 vista', tourl: 'Archivo a link', prefix: 'Cambiar prefijo'
 }
 
 // Plugins con varios comandos que conviene listar uno por uno

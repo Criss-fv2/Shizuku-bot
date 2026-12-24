@@ -1,3 +1,4 @@
+import { findMember } from '../lib/admin.js'
 // ─── EVENTO: AntiBot ─────────────────────────────────────────────────────────
 // Carpeta: events/antibot-event.js
 
@@ -29,7 +30,7 @@ export const run = async (conn, update) => {
             try {
                 const meta = await conn.groupMetadata(id)
                 const clean = v => (v || '').split('@')[0].split(':')[0]
-                const p = meta.participants.find(x => clean(x.jid || x.id) === clean(participant))
+                const p = findMember(meta, participant)
                 if (p?.admin) continue
             } catch {}
 

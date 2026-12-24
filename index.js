@@ -24,6 +24,10 @@ import { join, resolve } from 'path'
 import { pathToFileURL } from 'url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
+for (const event of ['unhandledRejection', 'uncaughtException']) {
+  process.on(event, e => console.error('[AVISO] Error ignorado:', e?.message || e))
+}
+
 const pluginsDir = path.join(__dirname, 'plugins')
 
 global.conns = []
@@ -37,35 +41,12 @@ const log = {
 
 const p1 = chalk.hex('#ffb6c1')
 const p2 = chalk.hex('#ff69b4')
-const p3 = chalk.hex('#ff1493')
-const p4 = chalk.hex('#c71585')
-
-const zeroBanner = `
-${p3('ꕤ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ꕤ')}
-${p1('⠀⠀⠀⠀⠀⠀⢀⡤⠤⠒⠒⢲⡖⠢⢤⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀')}
-${p1('⠀⠀⠀⢀⡠⠚⣁⠤⠤⠤⠤⢼⣷⠀⢀⡈⠓⢤⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀')}
-${p1('⠀⢷⣤⣪⢖⡥⠒⠊⠉⢉⠉⠺⣿⣇⡀⠱⡀⠀⠱⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀')}
-${p2('⠀⢸⣿⡿⠋⠀⠀⠀⠀⠀⣧⢠⢠⠀⢣⠀⠹⡀⡀⠘⣆⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀')}
-${p2('⠀⡯⡿⠁⡄⠀⠀⢰⣄⠀⢹⡆⢎⣆⠀⢣⠀⢱⢹⣆⠘⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀')}
-${p2('⢸⠀⡗⡄⢡⠸⡀⠀⡞⡄⠘⣿⡸⣯⠳⡵⣄⠀⢇⡏⢆⠹⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀')}
-${p2('⢸⡀⢱⢇⠘⣆⢳⡀⢹⣇⠀⢻⡑⣸⣤⣬⣿⡀⢸⢸⡌⢦⠱⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀')}
-${p3('⠘⣧⠸⡜⣦⠹⡆⢳⣄⣿⡄⢺⢿⣽⣾⡈⠀⣧⠈⣾⣼⠄⢣⠹⡄⠀⠀⠀⠀⠀⠀⠀⠀')}
-${p3('⠀⢿⠀⢣⠙⣧⣿⣾⡏⠉⠀⠀⠀⠙⠉⠀⠀⢸⠀⢹⣿⡄⠀⠳⡹⣦⡀⠀⠀⠀⠀⠀⠀')}
-${p3('⠀⠘⡇⠀⣿⣍⠙⠿⠁⠠⣄⠀⠀⠀⠀⠀⠀⢸⠀⢸⡏⢻⡄⠀⠘⢾⣗⢦⡀⠀⠀⠀⠀')}
-${p3('⠀⠀⢹⠀⢸⠘⣆⠀⠀⠀⠀⠀⢀⡄⠀⠀⢀⣼⠀⣞⢧⠀⠹⣦⡀⠀⠈⠳⡉⠢⣄⠀⠀')}
-${p4('⠀⠀⠈⢇⠸⡄⢻⢳⣄⠀⠈⠑⠋⠀⠀⣠⠎⢹⠀⣹⡘⣆⠀⠀⢿⢦⡀⠀⠈⠢⣄⠙⠦')}
-${p4('⠀⠀⠀⢸⡄⡇⣿⢸⠈⣿⠒⣤⣀⣠⡞⣁⡠⣼⡄⣿⣇⠘⡄⠀⠀⢳⡉⠢⢄⡀⠈⠑⠤')}
-${p4('⠀⠀⠀⡞⢱⢠⣿⠇⢀⣿⢠⢴⠻⣿⠊⠀⠀⣾⠁⡟⢻⣷⣿⠦⢀⣀⡿⣦⣀⣈⠑⢦⣄')}
-${p4('⠀⠀⣸⠁⠀⣏⡟⠀⣌⣯⣼⢻⠀⣭⠀⠀⢠⠇⢸⠙⠦⣍⣀⡀⡸⠃⢠⣿⣿⣿⣧⠈⠓')}
-${p4('⠀⣰⠃⠀⡤⢺⡿⠟⢁⡨⠔⠋⡸⠈⢧⠀⣼⠀⣿⠀⢀⣾⣿⡿⡏⠀⣿⣿⣿⣿⣿⣆⠀')}
-${p4('⡰⢁⠆⣼⡇⠈⢶⣿⡏⠀⠀⢀⡇⠰⡏⠀⣿⠀⣿⠀⣸⣿⣿⢸⡇⠀⣿⣿⣿⣿⣿⣿⡆')}
-${p4('⠁⡜⢰⣿⡇⡘⢸⣿⡧⠀⠀⡞⠀⠀⢣⢸⢸⣇⢹⣦⣏⠛⠋⠋⠁⢸⣿⣿⣿⣿⣿⣿⡇')}
-${p4('⢰⠁⣿⣿⠇⡇⢾⡫⢾⣀⡾⠀⣧⣀⣸⣾⢾⣿⣾⢿⣦⣉⣭⣤⣦⢸⣿⣿⣿⣿⣿⣿⡇')}
-${p3('ꕤ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ꕤ')}
-${p3('      ꕤ  ')}${chalk.whiteBright('𝐙 𝐄 𝐑 𝐎  𝐓 𝐖 𝐎')}${p3('  ꕤ')}
-${chalk.gray('         ꕦ power by Arom ꕦ')}  ${chalk.gray('v' + global.botVersion)}
-${p3('ꕤ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ꕤ')}
-`
+const banner = chalk.white(`
+🕸 ───────────────── 🕸
+   S H I Z U K U  🕷
+   Criss-fv2
+🕸 ───────────────── 🕸
+`)
 
 const plugins = new Map()
 
@@ -151,7 +132,7 @@ else if (!fs.existsSync('./Sessions/Owner/creds.json')) {
   }
   if (opcion === '2') {
     console.log(chalk.yellowBright('\nIngrese su número de WhatsApp:\nEjemplo: +57301******\n'))
-    const phoneInput = readlineSync.question(chalk.hex('#ff1493')('ꕤ --> '))
+    const phoneInput = readlineSync.question(chalk.white('🕷 --> '))
     phoneNumber = normalizePhone(phoneInput)
   }
 }
@@ -195,11 +176,11 @@ async function startBot () {
           const pairing = await conn.requestPairingCode(phoneNumber)
           const code = pairing?.match(/.{1,4}/g)?.join('-') || pairing
           console.log(
-            chalk.hex('#ff1493')('\nꕤ━━━━━━━━━━━━━━━━━━━━ꕤ\n') +
+            chalk.white('\n🕷━━━━━━━━━━━━━━━━━━━━🕷\n') +
             chalk.whiteBright('  CÓDIGO DE EMPAREJAMIENTO\n') +
-            chalk.hex('#ff1493')('ꕤ━━━━━━━━━━━━━━━━━━━━ꕤ\n') +
+            chalk.white('🕷━━━━━━━━━━━━━━━━━━━━🕷\n') +
             chalk.whiteBright(`  ${code}\n`) +
-            chalk.hex('#ff1493')('ꕤ━━━━━━━━━━━━━━━━━━━━ꕤ\n')
+            chalk.white('🕷━━━━━━━━━━━━━━━━━━━━🕷\n')
           )
         }
       } catch (e) { log.error(`Error al generar código: ${e.message}`) }
@@ -210,12 +191,12 @@ async function startBot () {
     const { qr, connection, lastDisconnect } = update
 
     if (qr && opcion === '1') {
-      console.log(chalk.hex('#ff1493')('\nꕤ Escanea el código QR:\n'))
+      console.log(chalk.white('\n🕷 Escanea el código QR:\n'))
       qrcode.generate(qr, { small: true })
     }
 
     if (connection === 'open') {
-      console.log(zeroBanner)
+      console.log(banner)
       log.success(`Conectado como: ${conn.user?.name || 'Desconocido'}`)
       log.info(`Plugins cargados: ${plugins.size}`)
       // Cargar todos los eventos de la carpeta /events
@@ -270,7 +251,7 @@ async function startBot () {
 }
 
 ;(async () => {
-  console.log(chalk.hex('#ff1493')('\nꕤ Iniciando Shizuku...\n'))
+  console.log(chalk.white('\n🕷 Iniciando Shizuku...\n'))
   await database.read()
   log.success('Base de datos cargada.')
   await loadPlugins()

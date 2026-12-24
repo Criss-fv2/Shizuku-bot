@@ -4,7 +4,7 @@ let handler = async (m, { conn, args, prefix }) => {
 
     // 1. Validamos que haya puesto el tiempo
     if (!args[0]) {
-        return m.reply(`✦ 𝓩𝓮𝓻𝓸 𝓣𝔀𝓸\n\n✖ Te faltó el tiempo y el mensaje.\n\nEjemplo:\n*${commandName} 10m Apagar la estufa*`)
+        return m.reply(`✦ 𝓢𝓱𝓲𝔃𝓾𝓴𝓾\n\n✖ Te faltó el tiempo y el mensaje.\n\nEjemplo:\n*${commandName} 10m Apagar la estufa*`)
     }
 
     // 2. Expresión regular para separar el número de la letra (s, m, h, d)
@@ -12,7 +12,7 @@ let handler = async (m, { conn, args, prefix }) => {
     const match = args[0].match(timeRegex)
 
     if (!match) {
-        return m.reply(`✦ 𝓩𝓮𝓻𝓸 𝓣𝔀𝓸\n\n✖ Formato de tiempo inválido.\nUsa *s* (segundos), *m* (minutos), *h* (horas) o *d* (días).\n\nEjemplo: *15m*`)
+        return m.reply(`✦ 𝓢𝓱𝓲𝔃𝓾𝓴𝓾\n\n✖ Formato de tiempo inválido.\nUsa *s* (segundos), *m* (minutos), *h* (horas) o *d* (días).\n\nEjemplo: *15m*`)
     }
 
     // 3. Calculamos los milisegundos
@@ -33,14 +33,14 @@ let handler = async (m, { conn, args, prefix }) => {
     }
 
     // 5. Confirmamos que el recordatorio fue guardado
-    await m.reply(`✦ 𝓩𝓮𝓻𝓸 𝓣𝔀𝓸\n\n✔ *Recordatorio guardado*\n\nTe avisaré en *${amount}${unit}*`)
+    await m.reply(`✦ 𝓢𝓱𝓲𝔃𝓾𝓴𝓾\n\n✔ *Recordatorio guardado*\n\nTe avisaré en *${amount}${unit}*`)
     
     // Validamos si m.react existe antes de usarlo (por si acaso tu simple.js no lo tiene)
     if (m.react) await m.react('⏰')
 
     // 6. Ejecutamos el temporizador
     setTimeout(async () => {
-        const textoAviso = `✦ 𝓩𝓮𝓻𝓸 𝓣𝔀𝓸 · 𝓡𝓮𝓬𝓸𝓻𝓭𝓪𝓽𝓸𝓻𝓲𝓸\n\nHola, me pediste que te recordara esto:\n\n» ${recordatorio}`
+        const textoAviso = `✦ 𝓢𝓱𝓲𝔃𝓾𝓴𝓾 · 𝓡𝓮𝓬𝓸𝓻𝓭𝓪𝓽𝓸𝓻𝓲𝓸\n\nHola, me pediste que te recordara esto:\n\n» ${recordatorio}`
         
         // Enviamos el mensaje
         await conn.sendMessage(m.chat, { 

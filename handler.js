@@ -6,6 +6,7 @@ import { database } from './lib/database.js'
 import { readdirSync } from 'fs'
 import { join, resolve } from 'path'
 import { pathToFileURL } from 'url'
+import { findMember, senderIds, botIds } from './lib/admin.js'
 import { resolveWho } from './lib/who.js'
 import { setupChannel } from './lib/channel.js'
 
@@ -233,33 +234,34 @@ export const handler = async (m, conn, plugins) => {
         if (!prefix && (cmd.owner || cmd.rowner)) return
 
         // ── Permisos ──────────────────────────────────────────────────────
-        const isROwner   = isRootOwnerJid(m.sender)
-        const isOwner    = isROwner || isOwnerJid(m.sender)
-        const isPremium  = isOwner  || isPremiumJid(m.sender)
-        const isRegistered = isOwner || !!database.data.users?.[m.sender]?.registered
-
         const isGroup = m.isGroup
-        let isAdmin    = false
+        const ids = senderIds(conn, m)
+        let isAdmin = false
         let isBotAdmin = false
+        let member = null
 
-        // Solo llamar groupMetadata si el comando realmente lo necesita
-        if (isGroup && (cmd.admin || cmd.botAdmin || cmd.group !== undefined)) {
-            const groupMeta = await getCachedGroupMeta(conn, m.chat)
-            if (groupMeta) {
-                const clean   = v => (v || '').split('@')[0].split(':')[0]
-                const senderNum = clean(m.sender)
-                const botNum    = clean(conn.user.id)
-
-                const participant    = groupMeta.participants.find(p => clean(p.jid || p.id) === senderNum)
-                const botParticipant = groupMeta.participants.find(p => clean(p.jid || p.id) === botNum)
-
-                isAdmin    = !!participant?.admin || isOwner
-                isBotAdmin = !!botParticipant?.admin
+        if (isGroup) {
+            const needsBot = cmd.botAdmin || cmd.group !== undefined
+            const read = async () => {
+                const meta = await getCachedGroupMeta(conn, m.chat)
+                member = findMember(meta, ...ids)
+                isAdmin = !!member?.admin
+                isBotAdmin = !!findMember(meta, ...botIds(conn))?.admin
             }
-        } else if (isGroup) {
-            // Para comandos que no necesitan admin check, igual marcar isAdmin si es owner
-            isAdmin = isOwner
+            await read()
+            // Si parece que falta el permiso, se vuelve a preguntar a WhatsApp por si cambió
+            if ((cmd.admin && !isAdmin) || (needsBot && !isBotAdmin)) {
+                groupMetaCache.delete(m.chat)
+                await read()
+            }
         }
+
+        const allIds     = [...ids, member?.id, member?.jid, member?.lid].filter(Boolean)
+        const isROwner   = allIds.some(isRootOwnerJid)
+        const isOwner    = isROwner || allIds.some(isOwnerJid)
+        const isPremium  = isOwner || isPremiumJid(m.sender)
+        const isRegistered = isOwner || !!database.data.users?.[m.sender]?.registered
+        if (isOwner) isAdmin = true
 
         // ── Init usuario y grupo en DB ────────────────────────────────────
         if (!database.data.users)  database.data.users  = {}

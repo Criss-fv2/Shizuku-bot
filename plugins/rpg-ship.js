@@ -1,4 +1,3 @@
-// 🕷 ── Z E R O  T W O  S Y S T E M ── 🕷
 // ⟡ Fusión de fotos de perfil + corazón animado + porcentaje de amor
 
 import pkg from 'jimp'

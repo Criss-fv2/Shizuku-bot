@@ -9,7 +9,8 @@ export const run = async (conn, update) => {
         if (action !== 'add') return
         if (!enabled(id)) return
 
-        for (const participant of participants) {
+        for (const entry of participants) {
+            const participant = typeof entry === 'string' ? entry : entry.id
             let ppuser
             try {
                 ppuser = await conn.profilePictureUrl(participant, 'image')

@@ -1,4 +1,3 @@
-// 🕷 ── Z E R O  T W O  S Y S T E M ── 🕷
 // ✦ [ PROTOCOLO WAIFU — SPAWN ]
 
 if (!global.waifuSpawns) global.waifuSpawns = new Map()

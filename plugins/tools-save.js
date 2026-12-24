@@ -1,4 +1,3 @@
-// 🕷 ── Z E R O  T W O  S Y S T E M ── 🕷
 // ✦ [ PROTOCOLO SAVE — GUARDAR AL PRIVADO ]
 
 import { generateForwardMessageContent, generateWAMessageFromContent } from '@whiskeysockets/baileys'

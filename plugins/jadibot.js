@@ -1,4 +1,3 @@
-// 🕷 ── Z E R O  T W O  S Y S T E M ── 🕷
 // ✦ [ PROTOCOLO JADIBOT — SUB-BOTS ]
 
 import fs from 'fs'

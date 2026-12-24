@@ -1,4 +1,3 @@
-// 🕷 ── Z E R O  T W O  S Y S T E M ── 🕷
 // ✦ [ PROTOCOLO WAIFU — INTERCAMBIO/DAR ]
 
 const handler = async (m, { conn, args, db }) => {

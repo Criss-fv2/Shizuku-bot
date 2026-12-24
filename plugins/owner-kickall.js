@@ -1,3 +1,4 @@
+import { findMember, botIds } from '../lib/admin.js'
 let handler = async (m, { conn, isOwner, usedPrefix, command }) => {
     if (!m.isGroup) return m.reply('✖ Este comando solo funciona en grupos');
 
@@ -14,7 +15,7 @@ let handler = async (m, { conn, isOwner, usedPrefix, command }) => {
 
         // Filtrar solo a los participantes no administradores (excepto el bot)
         const nonAdminParticipants = participants.filter(
-            p => !p.admin && p.id !== botNumber
+            p => !p.admin && !findMember({ participants: [p] }, ...botIds(conn))
         );
 
         if (nonAdminParticipants.length === 0) {

@@ -1,3 +1,4 @@
+import { findMember, botIds } from '../lib/admin.js'
 import { database } from '../lib/database.js'
 
 export const event = 'messages.upsert'
@@ -30,10 +31,10 @@ export const run = async (conn, upsert) => {
 
             const groupMeta = await conn.groupMetadata(id)
             const botId = conn.user.id.split(':')[0] + '@s.whatsapp.net'
-            const botParticipant = groupMeta.participants.find(p => p.id === botId)
+            const botParticipant = findMember(groupMeta, ...botIds(conn))
             if (!botParticipant?.admin) continue
 
-            const participant = groupMeta.participants.find(p => p.id === sender)
+            const participant = findMember(groupMeta, sender)
             if (participant?.admin) continue
 
             await conn.sendMessage(id, { delete: msg.key })

@@ -1,4 +1,3 @@
-// 🕷 ── Z E R O  T W O  S Y S T E M ── 🕷
 // ✦ [ PROTOCOLO ECONOMÍA ]
 
 import { database } from '../lib/database.js'
@@ -58,14 +57,14 @@ const cur = () => global.moneda || 'Stamps'
 // ── FRASES ────────────────────────────────────────────────────────────────────
 
 const frasesTrabajo = [
-    'Piloteaste un Franxx bajo la lluvia ácida. Eso duele',
+    'Caminaste bajo la lluvia ácida. Eso duele',
     'Limpiaste los restos de un Klaxosaurio tú solo... qué asco 🕷',
     'Entrenaste con el escuadrón Plantación 13 y casi no sobrevives~',
     'Repartiste raciones en el bunker y nadie dijo gracias. Normal.',
     'Cuidaste a los parasitos pequeños y te agotaron el alma entera~',
     'Construiste una barricada sola/solo porque los demás dormían 🕷',
     'Hiciste guardia toda la noche y no pasó nada. Pero valió.',
-    'Reparaste el FranXX con alambre y voluntad. Eso es amor 🕸'
+    'Reparaste la aspiradora con alambre y voluntad. Eso es amor 🕸'
 ]
 
 const frasesRobo = [

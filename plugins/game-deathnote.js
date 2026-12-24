@@ -1,4 +1,3 @@
-// 🕷 ── Z E R O  T W O  S Y S T E M ── 🕷
 // ✦ [ PROTOCOLO DEATH NOTE — RP ]
 
 const delay = ms => new Promise(res => setTimeout(res, ms))
@@ -47,7 +46,7 @@ let handler = async (m, { conn, args, text, db }) => {
             `╔══「 🕸 𝕯𝖊𝖆𝖙𝖍 𝕹𝖔𝖙𝖊 」══╗\n\n` +
             `꒰ 🕸 ꒱ Necesitas una víctima\n` +
             `⟡ Uso: *#dn @usuario <causa>*\n\n` +
-            `╚══「 🕸 © 𝒁𝒐𝒓𝒆𝑫𝒆𝒗𝑻𝒆𝒂𝒎 」══╝`
+            `╚══「 🕸 Shizuku 」══╝`
         )
     }
 
@@ -115,7 +114,7 @@ let handler = async (m, { conn, args, text, db }) => {
         text: `☠ *¡𝕰𝕷 𝕿𝕴𝕰𝕸𝕻𝕺 𝕳𝕬 𝕿𝕰𝕽𝕸𝕴𝕹𝕬𝕯𝕺!* ☠\n\n` +
               `@${targetNum} ha muerto por *${cause}*~ 🕸\n` +
               `_Se le arrebataron 2 límites por el trauma._\n\n` +
-              `> 🕸 𝒁𝒐𝒓𝒆𝑫𝒆𝒗𝑻𝒆𝒂𝒎`,
+              `> 🕸 Shizuku`,
         mentions: [who],
         contextInfo: makeCtx(thumb)
     })

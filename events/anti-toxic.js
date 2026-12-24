@@ -1,3 +1,4 @@
+import { findMember, botIds } from '../lib/admin.js'
 // ─── EVENTO: Anti-Toxic ──────────────────────────────────────────────────────
 // Carpeta: events/anti-toxic.js
 
@@ -97,8 +98,8 @@ export const run = async (conn, { messages, type }) => {
         if (!meta) return
 
         const clean  = v => (v || '').split('@')[0].split(':')[0]
-        const senderP    = meta.participants.find(p => clean(p.jid || p.id) === clean(sender))
-        const botP       = meta.participants.find(p => clean(p.jid || p.id) === clean(conn.user.id))
+        const senderP    = findMember(meta, sender)
+        const botP       = findMember(meta, ...botIds(conn))
         const isAdmin    = !!senderP?.admin
         const isBotAdmin = !!botP?.admin
 

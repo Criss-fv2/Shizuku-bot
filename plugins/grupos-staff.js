@@ -22,7 +22,7 @@ let handler = async (m, { conn }) => {
         }
 
         // 4. Construimos el mensaje con la estética de Shizuku
-        let texto = `✦ 𝓩𝓮𝓻𝓸 𝓣𝔀𝓸\n\n`
+        let texto = `✦ 𝓢𝓱𝓲𝔃𝓾𝓴𝓾\n\n`
         texto += `🕷 *STAFF DEL GRUPO*\n`
         texto += `🕸 *${groupName}*\n\n`
         texto += `> *Administradores:*\n`
@@ -32,7 +32,7 @@ let handler = async (m, { conn }) => {
             texto += ` ${i + 1}.- @${admin.id.split('@')[0]}\n`
         })
 
-        texto += `\n> 𝓩0𝓡𝓣 𝓢𝓨𝓢𝓣𝓔𝓜𝓢`
+        texto += `\n> SHIZUKU`
 
         // 5. Enviamos la imagen con el texto y las menciones
         await conn.sendMessage(m.chat, {
