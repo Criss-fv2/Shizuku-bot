@@ -56,4 +56,6 @@ handler.command = ['detectarsyntax', 'detectar', 'checksyntax']
 handler.help = ['detectarsyntax']
 handler.tags = ['tools']
 
+handler.owner = true
+
 export default handler

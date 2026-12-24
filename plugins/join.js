@@ -117,8 +117,9 @@ let handler = async (m, { conn, text, isOwner, usedPrefix }) => {
 handler.help = ['join <link> [días]']
 handler.tags = ['owner']
 handler.command = /^(join|entrar)$/i
-handler.owner = false
 handler.group = false
 handler.private = true
+
+handler.owner = true
 
 export default handler

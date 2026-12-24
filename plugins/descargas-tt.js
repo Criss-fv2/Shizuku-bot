@@ -1,4 +1,6 @@
-import { tiktokLink, tiktokSearch, sendCarousel } from '../lib/media.js'
+import { tiktokLink, tiktokSearch, tiktokMedia, sendAlbum } from '../lib/media.js'
+
+const prepare = async v => ({ video: await tiktokMedia(v.play), mimetype: 'video/mp4', caption: `🕷 ${v.title}\n🕸 @${v.author}` })
 
 const handler = async (m, { conn, args, command, prefix }) => {
   const text = args.join(' ').trim() || m.quoted?.body?.trim() || ''
@@ -6,19 +8,14 @@ const handler = async (m, { conn, args, command, prefix }) => {
   try {
     const link = text.match(/https?:\/\/\S*tiktok\.com\/\S+/)?.[0]
     if (link) {
-      const v = await tiktokLink(link)
-      await conn.sendMessage(m.chat, { video: { url: v.play }, mimetype: 'video/mp4', caption: `🕷 *${v.title}*\n🕸 @${v.author}` }, { quoted: m })
+      await conn.sendMessage(m.chat, await prepare(await tiktokLink(link)), { quoted: m })
       return
     }
     const results = await tiktokSearch(m.chat, text)
-    if (!results.length) return m.reply('☠ No encontré videos con esa búsqueda.')
-    const p = prefix || ''
-    await sendCarousel(conn, m, `🕷 *TikTok:* ${text}\n🕸 Desliza y elige cuál descargar`, results.map((v, i) => ({
-      image: v.cover,
-      text: `🕸 *${i + 1}.* ${v.title}\n🕷 @${v.author} · ${v.seconds}s`,
-      label: '🕷 Descargar',
-      command: `${p}tt ${v.url}`
-    })))
+    if (!results.length) throw new Error('No encontré videos con esa búsqueda.')
+    const videos = (await Promise.allSettled(results.map(prepare))).filter(r => r.status === 'fulfilled').map(r => r.value)
+    if (!videos.length) throw new Error('No pude descargar esos videos.')
+    await sendAlbum(conn, m, videos)
   } catch (e) {
     await m.reply(`☠ ${e.message}`)
     return false
@@ -27,6 +24,6 @@ const handler = async (m, { conn, args, command, prefix }) => {
 
 handler.help = ['tt <link o búsqueda>']
 handler.tags = ['download']
-handler.command = ['tt', 'tiktok', 'tk', 'tts', 'tiktoksearch', 'buscartt']
+handler.command = ['tt', 'tiktok', 'tk', 'tts']
 
 export default handler

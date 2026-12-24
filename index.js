@@ -18,7 +18,7 @@ import {
 import { exec } from 'child_process'
 import { smsg } from './lib/simple.js'
 import { database } from './lib/database.js'
-import { handler, loadEvents } from './handler.js'
+import { handler, loadEvents, getCachedGroupMeta } from './handler.js'
 import { readdirSync } from 'fs'
 import { join, resolve } from 'path'
 import { pathToFileURL } from 'url'
@@ -168,6 +168,7 @@ async function startBot () {
     browser: Browsers.macOS('Chrome'),
     auth: { creds: state.creds, keys: makeCacheableSignalKeyStore(state.keys, logger) },
     markOnlineOnConnect: false,
+    cachedGroupMetadata: async jid => (await getCachedGroupMeta(global.conn, jid)) || undefined,
     generateHighQualityLinkPreview: true,
     syncFullHistory: false,
     getMessage: async () => '',
@@ -218,7 +219,7 @@ async function startBot () {
       log.success(`Conectado como: ${conn.user?.name || 'Desconocido'}`)
       log.info(`Plugins cargados: ${plugins.size}`)
       // Cargar todos los eventos de la carpeta /events
-      await loadEventFiles(conn)
+      await loadEvents(conn)
     }
 
     if (connection === 'close') {

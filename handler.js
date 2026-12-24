@@ -64,7 +64,7 @@ const similarity = (a, b) => {
 const groupMetaCache = new Map()
 const GROUP_CACHE_TTL = 2 * 60 * 1000 // 2 minutos
 
-async function getCachedGroupMeta(conn, chatId) {
+export async function getCachedGroupMeta(conn, chatId) {
     const cached = groupMetaCache.get(chatId)
     if (cached && Date.now() - cached.ts < GROUP_CACHE_TTL) return cached.data
     try {
@@ -105,6 +105,10 @@ export const loadEvents = async (conn) => {
     if (!conn?.ev?.on || eventsLoadedFor.has(conn)) return
     eventsLoadedFor.add(conn)
 
+    // Si cambia un grupo, se olvida su copia guardada
+    conn.ev.on('group-participants.update', ({ id }) => groupMetaCache.delete(id))
+    conn.ev.on('groups.update', list => list.forEach(g => groupMetaCache.delete(g.id)))
+
     const eventsPath = resolve('./events')
     let files = []
     try { files = readdirSync(eventsPath).filter(f => f.endsWith('.js')) } catch { return }
@@ -130,7 +134,6 @@ export const handler = async (m, conn, plugins) => {
         if (!m) return
 
         // Cargar eventos una sola vez por conexión
-        loadEvents(conn).catch(() => {})
         setupChannel(conn).catch(() => {})
 
         m = await smsg(conn, m)

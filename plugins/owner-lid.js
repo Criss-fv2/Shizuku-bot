@@ -28,4 +28,6 @@ handler.help = ["𝖬𝗒𝗅𝗂𝖽"]
 handler.tags = ['owner']
 handler.command = ['lid', 'mylid', 'tulid']
 handler.group = true
+handler.owner = true
+
 export default handler
